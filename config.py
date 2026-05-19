@@ -31,21 +31,27 @@ DEFAULT_CONFIG = {
         "hold":       "c",
     },
 
-    # Delay between key presses in seconds (human-like timing)
-    "key_delay":  0.030,   # 30 ms between individual keys
-    "move_delay": 0.020,   # 20 ms between DAS moves
-    "think_delay": 0.080,  # 80 ms after piece spawn before acting
+    # Delay between key presses in seconds
+    "key_delay":  0.012,   # 12 ms between individual keys
+    "move_delay": 0.010,   # 10 ms between horizontal moves
+    "think_delay": 0.015,  # 15 ms after piece spawn before acting
 
-    # AI heuristic weights — tuned for line-clearing focus
+    # AI heuristic weights — tuned for 9-0 stacking (line-clear focus)
     "weights": {
-        "aggregate_height": -0.51,   # penalise tall stacks
-        "complete_lines":    5.00,   # HIGH: clearing lines is the primary goal
-        "holes":            -2.50,   # HIGH: holes are very bad (block future clears)
-        "bumpiness":        -0.08,   # LOW: mild preference for flat surface
-        "near_complete":     0.75,   # reward rows with 8-9 cells (close to clearing)
-        "well_bonus":        0.10,   # slight reward for one deep well (I-piece slot)
-        "extra_well":       -0.50,   # penalise any well beyond the first
+        "complete_lines":      10.0,   # massive reward for actual clears
+        "tetris_ready":         4.0,   # reward rows with 9/9 non-well cells filled
+        "row_density":          0.8,   # exponential reward for near-complete rows
+        "aggregate_height":    -0.51,  # keep stack low
+        "holes":               -8.0,   # holes block all future clears
+        "bumpiness":           -0.20,  # flat non-well surface
+        "well_depth":           0.8,   # reward a deep I-piece well
+        "well_contamination":  -3.0,   # penalise blocks in the well column
+        "tetris_bonus":         8.0,   # extra per-line reward when I clears lines
+        "danger":               5.0,   # extra penalty per row above height 15
     },
+
+    # Which column to keep open as the I-piece well (0=left, 9=right)
+    "well_col": 9,
 
     # Lookahead depth (0 = current piece only, 1 = also evaluate next piece)
     "lookahead": 1,

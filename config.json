@@ -1,46 +1,46 @@
 {
   "board_region": [
-    809,
-    268,
-    1109,
-    861
+    807,
+    261,
+    1112,
+    867
   ],
   "hold_region": [
     656,
-    290,
-    808,
-    380
+    287,
+    813,
+    386
   ],
   "next_regions": [
     [
-      1133,
-      292,
+      1130,
+      288,
       1285,
-      381
+      375
     ],
     [
       1133,
-      384,
-      1285,
-      474
+      376,
+      1286,
+      470
     ],
     [
-      1133,
-      475,
-      1285,
-      560
-    ],
-    [
-      1133,
-      562,
-      1287,
-      653
+      1138,
+      472,
+      1288,
+      567
     ],
     [
       1134,
-      657,
-      1285,
-      740
+      564,
+      1284,
+      650
+    ],
+    [
+      1132,
+      649,
+      1286,
+      739
     ]
   ],
   "keys": {
@@ -53,16 +53,20 @@
     "hard_drop": "space",
     "hold": "c"
   },
-  "key_delay": 0.03,
-  "move_delay": 0.02,
-  "think_delay": 0.08,
+  "key_delay": 0.012,
+  "move_delay": 0.01,
+  "think_delay": 0.015,
   "weights": {
-    "aggregate_height": -0.510066,
-    "complete_lines": 0.760666,
-    "holes": -0.35663,
-    "bumpiness": -0.184483,
-    "well_depth": -0.1
+    "complete_lines": 10.0,
+    "tetris_ready": 4.0,
+    "row_density": 0.8,
+    "aggregate_height": -0.51,
+    "holes": -8.0,
+    "bumpiness": -0.2,
+    "well_depth": 0.8,
+    "well_contamination": -3.0
   },
+  "well_col": 9,
   "lookahead": 1,
   "capture_fps": 30,
   "piece_colors": {

@@ -134,38 +134,37 @@ class BoardReader:
 
     # ── Current piece ─────────────────────────────────────────────────────────
 
-    def read_current_piece(self, board: np.ndarray) -> Optional[str]:
+    def read_current_piece(self, board: np.ndarray = None) -> Optional[str]:
         """
-        Detect current piece type by sampling colours in the top 4 rows of the
-        board screen region (where the falling piece spawns).
+        Detect the current piece by classifying colours in the top 3 rows of
+        the board region (where every piece spawns). Much simpler and more
+        reliable than per-cell detection.
         """
         frame = self._capture_bgr(self.cfg["board_region"])
         if frame is None:
             return None
+        h = frame.shape[0]
+        # Top 3 rows occupy ~15% of board height
+        top = frame[:max(1, int(h * 0.16)), :]
+        return _classify_region(top)
 
-        h, w = frame.shape[:2]
-        cell_h = h / 20
-        cell_w = w / 10
-
-        patches = []
-        for row in range(4):
-            for col in range(10):
-                if not board[row, col]:
-                    continue
-                cy = int((row + 0.5) * cell_h)
-                cx = int((col + 0.5) * cell_w)
-                ph = max(0, cy - 5); pw = max(0, cx - 5)
-                patch = frame[ph:cy+5, pw:cx+5]
-                if patch.size:
-                    patches.append(patch)
-
-        if not patches:
+    def read_current_piece_stable(self, samples: int = 5, interval: float = 0.03) -> Optional[str]:
+        """
+        Multi-sample majority-vote for current piece — use this in the main loop
+        for reliable detection after a new piece spawns.
+        """
+        import time
+        votes: dict[str, int] = {}
+        for _ in range(samples):
+            p = self.read_current_piece()
+            if p:
+                votes[p] = votes.get(p, 0) + 1
+            time.sleep(interval)
+        if not votes:
             return None
-
-        combined = np.vstack([p.reshape(-1, 3) for p in patches])
-        dummy = combined.reshape(1, -1, 3)
-        return _classify_region(dummy.reshape(-1, 1, 3).reshape(len(combined), 1, 3)
-                                 .reshape(1, len(combined), 3))
+        best = max(votes, key=votes.get)
+        # Require at least half of samples to agree
+        return best if votes[best] >= (samples // 2 + 1) else None
 
     # ── Preview regions ───────────────────────────────────────────────────────
 
